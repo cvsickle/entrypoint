@@ -108,6 +108,15 @@ ls -Zd /home/corey/podman
 
 The output should include `samba_share_t`.
 
+> [!NOTE]
+> If you intend to use a Samba share for Podman bind mounts, you'll probably need to set the `samba_export_all_rw` boolean to `on`. This means Samba is no longer restricted by SELinux labels on **ANY** mounted directory. The Samba share(s) Unix permissions become the main control.
+
+If you accept that trade off, toggle the boolean with this command:
+
+```bash
+sudo setsebool -P samba_export_all_rw on
+```
+
 ## 6. Start and enable Samba
 
 ```bash
