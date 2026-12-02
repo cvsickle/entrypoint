@@ -8,6 +8,7 @@ modules:
         - ublue-system-setup.service
         - entrypoint-enable-linger.service
         - chronyd.service
+        - entrypoint-time-setup.service
         - tailscaled
         - bootc-fetch-apply-updates.timer
         - glances-web.service
