@@ -20,6 +20,7 @@ modules:
         - which
         - samba
         - policycoreutils-python-utils
+        - age
 
   # Tailscale
   - type: dnf
