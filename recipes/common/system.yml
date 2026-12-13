@@ -5,6 +5,8 @@ modules:
   - type: systemd
     system:
       enabled:
+        - podman.socket
+        - podman-restart.service
         - ublue-system-setup.service
         - entrypoint-enable-linger.service
         - chronyd.service
