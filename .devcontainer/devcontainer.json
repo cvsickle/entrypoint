@@ -1,21 +1,16 @@
 {
-  "name": "entrypoint dev tools",
+  "name": "Entrypoint Tools",
   "build": {
     "dockerfile": "Containerfile"
   },
   "postCreateCommand": "bash .devcontainer/install-tools.sh",
   "runArgs": [
-    "--name=entrypoint-dx-dev-tools"
+    "--name=${localWorkspaceFolderBasename}-tools"
   ],
   "mounts": [
     {
       "source": "${localEnv:HOME}${localEnv:USERPROFILE}/.ssh",
       "target": "/home/vscode/.ssh",
-      "type": "bind"
-    },
-    {
-      "source": "${localEnv:HOME}${localEnv:USERPROFILE}/.gitconfig",
-      "target": "/home/vscode/.gitconfig",
       "type": "bind"
     }
   ],
@@ -45,7 +40,21 @@
       ],
       "settings": {
         "shellcheck.enable": true,
-        "editor.formatOnSave": true
+        "editor.formatOnSave": true,
+        "chat.useAgentsMdFile": true,
+        "chat.tools.global.autoApprove": false,
+        "chat.tools.terminal.autoApprove": {
+          "git status": true,
+          "git diff": true,
+          "git log": true,
+          "git branch --show-current": true,
+          "/^git\\s+(push|commit|add|stash|reset|checkout|switch|rebase|merge|cherry-pick|tag|clean|restore)\\b/": false,
+          "bluebuild validate": true,
+          "bluebuild help": true,
+          "gh auth": false,
+          "gh pr list": true,
+          "gh run view": true
+        }
       }
     }
   }
