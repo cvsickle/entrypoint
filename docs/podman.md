@@ -157,3 +157,76 @@ Notes:
 - **Containers are missing after a reboot.** Check that the restart policy is `always` or `unless-stopped`, and that `sudo systemctl is-enabled podman-restart.service` reports `enabled`. Read the boot logs with `sudo journalctl -b -u podman-restart.service`.
 - **`podman ps` shows nothing, but containers are running.** They are rootful. Use `sudo podman ps`.
 - **`docker` commands fail.** For rootful Podman, the socket is `/run/podman/podman.sock`, and `podman.socket` must be enabled under the system scope. Run Docker-compatible commands with `sudo`. The `DOCKER_HOST` value set by `files/system/etc/profile.d/entrypoint-podman.sh` only points at the rootless socket and is not used by root.
+- **`ls: cannot access '/run/podman/podman.sock': Permission denied`.** This is expected for a non-root user. The rootful socket is owned by `root:root` with mode `660`. Use `sudo` to inspect it.
+
+### Verify Rootful Podman
+
+Run these after a reboot. Expected results are listed under each command.
+
+```bash
+# Units enabled and running
+systemctl is-enabled podman-restart.service podman.socket
+systemctl is-active podman-restart.service podman.socket
+
+# Socket exists (requires sudo)
+sudo ls -l /run/podman/podman.sock
+
+# Containers and their state
+sudo podman ps -a --format '{{.Names}}\t{{.Status}}\t{{.Image}}'
+
+# Restart policy of each container
+sudo podman inspect -f '{{.Name}} {{.HostConfig.RestartPolicy.Name}}' $(sudo podman ps -aq)
+
+# Boot service log for this boot
+sudo journalctl -b -u podman-restart.service --no-pager
+
+# When each service and container last started
+sudo systemctl show podman-restart.service -p ActiveEnterTimestamp -p InactiveEnterTimestamp
+sudo podman inspect -f '{{.Name}} {{.State.StartedAt}}' $(sudo podman ps -aq)
+uptime -s
+```
+
+Expected results:
+
+- `is-enabled` prints `enabled` for both units. `is-active` prints `active` for both.
+- The socket is `srw-rw----` owned by `root root`.
+- Containers with a restart policy show `Up`.
+- Each restart policy is `always` or `unless-stopped`.
+- `podman-restart.service` is a oneshot, so it shows `active (exited)`, not `active (running)`.
+- The journal may be empty. Use `ActiveEnterTimestamp` instead. It should fall shortly after the boot time from `uptime -s`.
+- Containers started after the boot time have a `StartedAt` close to `uptime -s`. A container that started before the boot time was not restarted by the boot service.
+
+### Verify Rootless Podman
+
+Run these as your user after a reboot.
+
+```bash
+# Linger must be enabled so user units run at boot without a login
+loginctl show-user "$USER" -p Linger
+
+# Units enabled and running
+systemctl --user is-enabled podman-restart.service podman.socket
+systemctl --user is-active podman-restart.service podman.socket
+
+# Socket exists
+ls -l "$XDG_RUNTIME_DIR/podman/podman.sock"
+
+# Containers and their state
+podman ps -a --format '{{.Names}}\t{{.Status}}\t{{.Image}}'
+
+# Restart policy of each container
+podman inspect -f '{{.Name}} {{.HostConfig.RestartPolicy.Name}}' $(podman ps -aq)
+
+# Boot service log for this boot
+journalctl --user -b -u podman-restart.service --no-pager
+```
+
+Expected results:
+
+- `Linger=yes`.
+- `is-enabled` prints `enabled` for both units. `is-active` prints `active` for both.
+- The socket is `srw-rw----` owned by your user.
+- Rootless containers with a restart policy show `Up`.
+- If there are no rootless containers, `podman ps -a` prints nothing and `podman inspect` reports `no names or ids specified`. This is expected when all containers are rootful.
+
+If `Linger=no`, run `sudo loginctl enable-linger $USER`, or check `systemctl status entrypoint-enable-linger.service`.
