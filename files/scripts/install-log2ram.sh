@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # renovate: datasource=github-releases depName=azlux/log2ram
-LOG2RAM_VERSION="1.7.2"
+LOG2RAM_VERSION="v1.7.4"
 
 tmpdir="$(mktemp -d)"
 trap 'rm -rf "$tmpdir"' EXIT
