@@ -156,6 +156,8 @@ Notes:
 
 - **Containers are missing after a reboot.** Check that the restart policy is `always` or `unless-stopped`, and that `sudo systemctl is-enabled podman-restart.service` reports `enabled`. Read the boot logs with `sudo journalctl -b -u podman-restart.service`.
 - **`podman ps` shows nothing, but containers are running.** They are rootful. Use `sudo podman ps`.
+- **A rootless container fails with `setrlimit RLIMIT_NPROC: Operation not permitted`.** The container saved a process limit higher than your user's current one. Entrypoint pins the user limit to 1048576 to prevent this. Check it with `systemd-run --user --wait --pipe -q grep processes /proc/self/limits`.
+- **The user `podman-restart.service` is active, but a container is stopped.** The unit does not fail when a container fails to start. Read the errors with `journalctl --user -b -u podman-restart.service`.
 - **`docker` commands fail.** For rootful Podman, the socket is `/run/podman/podman.sock`, and `podman.socket` must be enabled under the system scope. Run Docker-compatible commands with `sudo`. The `DOCKER_HOST` value set by `files/system/etc/profile.d/entrypoint-podman.sh` only points at the rootless socket and is not used by root.
 - **`ls: cannot access '/run/podman/podman.sock': Permission denied`.** This is expected for a non-root user. The rootful socket is owned by `root:root` with mode `660`. Use `sudo` to inspect it.
 
