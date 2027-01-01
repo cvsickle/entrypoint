@@ -42,6 +42,9 @@
         "shellcheck.enable": true,
         "editor.formatOnSave": true,
         "chat.useAgentsMdFile": true,
+        "chat.agentHost.byokModels.enabled": true,
+        "chat.agentHost.byokModels.directEndpoints.enabled": true,
+        "chat.agentHost.multipleChatProviders.enabled": true,
         "chat.tools.global.autoApprove": false,
         "chat.tools.terminal.autoApprove": {
           "git status": true,
