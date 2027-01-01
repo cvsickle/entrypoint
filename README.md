@@ -4,9 +4,9 @@
 
 ---
 
-Ever need a quick, self-updating OS to use a lower-power edge device as a safe(ish) **entrypoint** to your home network? That's what I'm working on here.
+Ever need a quick, self-updating OS to use a lower-power edge device as a safe(ish) **entrypoint** to your home network? Maybe one that can also run some containers and share files to your network? That's what I'm working on here.
 
-It comes bundled with Tailscale, Podman (with Docker compatibility), and Log2Ram.
+It comes bundled with Tailscale, Podman (with Docker compatibility), Log2Ram, Samba, and more.
 
 [Installation](./docs/installation.md)
 
@@ -37,7 +37,7 @@ See the [installation guide](./docs/installation.md) for ARM (Raspberry Pi) or A
 
 - GitHub - [https://github.com/cvsickle/entrypoint](https://github.com/cvsickle/entrypoint)
 - Codeberg - [https://codeberg.org/cvsickle/entrypoint](https://codeberg.org/cvsickle/entrypoint)
-- Forgejo (Mirror) - [https://git.cvsickle.com/cvsickle/entrypoint](https://git.cvsickle.com/cvsickle/entrypoint)
+- Forgejo (Mirror) - [https://git.cvsickle.dev/cvsickle/entrypoint](https://git.cvsickle.dev/cvsickle/entrypoint)
 
 ## Other custom OS images
 
